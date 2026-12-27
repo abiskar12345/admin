@@ -34,7 +34,10 @@ const navItems: NavItem[] = [
   {
     icon: <BoxCubeIcon />,
     name: "Product",
-    subItems: [{ name: "Product List", path: "/products", pro: false }],
+    subItems: [
+      { name: "Product List", path: "/products", pro: false },
+      { name: "Trade-in Requests", path: "/trade-in-requests", pro: false },
+    ],
   },
   {
     icon: <UserCircleIcon />,

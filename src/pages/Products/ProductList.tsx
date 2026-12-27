@@ -30,6 +30,7 @@ export default function ProductList() {
   const [error, setError] = useState("");
   const [viewMode, setViewMode] = useState<"list" | "grid">("list");
   const [searchTerm, setSearchTerm] = useState("");
+  const [debouncedSearchTerm, setDebouncedSearchTerm] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("All");
   const [conditionFilter, setConditionFilter] = useState("All");
   const [verificationFilter, setVerificationFilter] = useState("All");
@@ -50,7 +51,7 @@ export default function ProductList() {
       const res = await fetchAssets({
         page: currentPage,
         limit: ITEMS_PER_PAGE,
-        search: searchTerm,
+        search: debouncedSearchTerm.trim(),
         category: categoryFilter,
         // condition: conditionFilter,
         // verified:
@@ -65,7 +66,6 @@ export default function ProductList() {
       });
 
       const payload = res
-      console.log(payload);
       const list: IAsset[] = payload.data ?? [];
       const total = payload.total ?? list.length;
       const pages =
@@ -86,7 +86,7 @@ export default function ProductList() {
     categoryFilter,
     conditionFilter,
     currentPage,
-    searchTerm,
+    debouncedSearchTerm,
     sortBy,
     statusFilter,
     verificationFilter,
@@ -94,11 +94,17 @@ export default function ProductList() {
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
-      loadProducts();
-    }, searchTerm ? 300 : 0);
+      setDebouncedSearchTerm(searchTerm);
+    }, 3000);
 
     return () => window.clearTimeout(timer);
-  }, [loadProducts, searchTerm]);
+  }, [searchTerm]);
+
+  useEffect(() => {
+    // Wait for the user's current query to settle before asking the API.
+    if (searchTerm !== debouncedSearchTerm) return;
+    void loadProducts();
+  }, [debouncedSearchTerm, loadProducts, searchTerm]);
 
   const totalCount = totalItems;
   const verifiedCount = products.filter((p) => p.is_verified).length;
@@ -224,7 +230,7 @@ export default function ProductList() {
           }}
           sortBy={sortBy}
           onSortByChange={setSortBy}
-          onAddAsset={() => {}}
+          onAddAsset={() => { }}
           showAddButton={false}
         />
 
@@ -334,11 +340,10 @@ export default function ProductList() {
                   key={i}
                   type="button"
                   onClick={() => setCurrentPage(i + 1)}
-                  className={`inline-flex h-8 w-8 items-center justify-center rounded-lg text-theme-xs font-medium transition ${
-                    currentPage === i + 1
+                  className={`inline-flex h-8 w-8 items-center justify-center rounded-lg text-theme-xs font-medium transition ${currentPage === i + 1
                       ? "bg-brand-500 text-white"
                       : "border border-gray-200 dark:border-white/[0.05] text-gray-500 hover:bg-gray-50 dark:hover:bg-white/5"
-                  }`}
+                    }`}
                 >
                   {i + 1}
                 </button>
