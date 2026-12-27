@@ -20,6 +20,9 @@ import { ScrollToTop } from "./components/common/ScrollToTop";
 import Home from "./pages/Dashboard/Home";
 import ProtectedRoute from "./components/auth/ProtectedRoute";
 import GuestRoute from "./components/auth/GuestRoute";
+import AssetsList from "./pages/Assets/AssetsList";
+import ProductList from "./pages/Products/ProductList";
+import CreateAuction from "./pages/Auctions/CreateAuction";
 
 export default function App() {
   return (
@@ -42,6 +45,11 @@ export default function App() {
 
               {/* Tables */}
               <Route path="/basic-tables" element={<BasicTables />} />
+
+              {/* Products */}
+              <Route path="/products" element={<ProductList />} />
+              <Route path="/assets" element={<AssetsList />} />
+              <Route path="/assets/:productId/create-auction" element={<CreateAuction />} />
 
               {/* Ui Elements */}
               <Route path="/alerts" element={<Alerts />} />
