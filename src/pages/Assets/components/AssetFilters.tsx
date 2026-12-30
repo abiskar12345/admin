@@ -12,8 +12,6 @@ interface AssetFiltersProps {
   onConditionFilterChange: (value: string) => void;
   verificationFilter: string;
   onVerificationFilterChange: (value: string) => void;
-  statusFilter: string;
-  onStatusFilterChange: (value: string) => void;
   sortBy: string;
   onSortByChange: (value: string) => void;
   onAddAsset: () => void;
@@ -31,8 +29,6 @@ export default function AssetFilters({
   onConditionFilterChange,
   verificationFilter,
   onVerificationFilterChange,
-  statusFilter,
-  onStatusFilterChange,
   sortBy,
   onSortByChange,
   onAddAsset,
@@ -96,7 +92,7 @@ export default function AssetFilters({
       </div>
 
       {/* Filter Section */}
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-5 mb-6 p-4 rounded-xl bg-gray-50 dark:bg-white/[0.02] border border-gray-100 dark:border-white/[0.03]">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4 mb-6 p-4 rounded-xl bg-gray-50 dark:bg-white/[0.02] border border-gray-100 dark:border-white/[0.03]">
         <div>
           <label className="block text-theme-xs font-semibold text-gray-500 mb-1.5 dark:text-gray-400">Category</label>
           <select
@@ -139,20 +135,7 @@ export default function AssetFilters({
           </select>
         </div>
 
-        <div>
-          <label className="block text-theme-xs font-semibold text-gray-500 mb-1.5 dark:text-gray-400">Availability</label>
-          <select
-            value={statusFilter}
-            onChange={(e) => onStatusFilterChange(e.target.value)}
-            className="w-full px-3 py-2 rounded-lg border border-gray-200 bg-white dark:border-white/[0.05] dark:bg-white/[0.03] text-gray-700 dark:text-white/80 focus:outline-none focus:ring-1 focus:ring-brand-500 text-sm"
-          >
-            <option value="All">All Status</option>
-            <option value="Available">In Stock / Available</option>
-            <option value="OutOfStock">Out of Stock</option>
-          </select>
-        </div>
-
-        <div className="col-span-2 md:col-span-1">
+        <div className="col-span-1">
           <label className="block text-theme-xs font-semibold text-gray-500 mb-1.5 dark:text-gray-400">Sort By</label>
           <select
             value={sortBy}

@@ -1,3 +1,4 @@
+import ProductImage from "../../components/common/ProductImage";
 import { useAuth } from "../../context/AuthContext";
 import { useCallback, useEffect, useState } from "react";
 import PageBreadcrumb from "../../components/common/PageBreadCrumb";
@@ -214,12 +215,17 @@ export default function TradeInRequests() {
                 requests.map((request) => (
                   <TableRow key={request.id}>
                     <TableCell className="px-4 py-4">
-                      <div className="font-medium text-gray-800 dark:text-white/90">
-                        {request.product?.title ?? `Product #${request.product_id}`}
-                      </div>
-                      <div className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-                        ID #{request.product_id}
-                        {request.product?.price != null && ` · Price ${Number(request.product.price).toLocaleString()}`}
+                      <div className="flex items-center gap-3">
+                        <ProductImage filename={request.product?.image?.[0]?.title} />
+                        <div>
+                          <div className="font-medium text-gray-800 dark:text-white/90">
+                            {request.product?.title ?? `Product #${request.product_id}`}
+                          </div>
+                          <div className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                            ID #{request.product_id}
+                            {request.product?.price != null && ` · Price ${Number(request.product.price).toLocaleString()}`}
+                          </div>
+                        </div>
                       </div>
                     </TableCell>
                     <TableCell className="px-4 py-4">

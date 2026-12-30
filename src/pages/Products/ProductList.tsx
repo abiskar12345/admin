@@ -3,7 +3,7 @@ import { useNavigate } from "react-router";
 import PageBreadcrumb from "../../components/common/PageBreadCrumb";
 import PageMeta from "../../components/common/PageMeta";
 import ComponentCard from "../../components/common/ComponentCard";
-import Badge from "../../components/ui/badge/Badge";
+import ProductImage from "../../components/common/ProductImage";
 import Button from "../../components/ui/button/Button";
 import {
   AngleLeftIcon,
@@ -34,7 +34,6 @@ export default function ProductList() {
   const [categoryFilter, setCategoryFilter] = useState("All");
   const [conditionFilter, setConditionFilter] = useState("All");
   const [verificationFilter, setVerificationFilter] = useState("All");
-  const [statusFilter, setStatusFilter] = useState("All");
   const [sortBy, setSortBy] = useState("newest");
   const [currentPage, setCurrentPage] = useState(1);
   const [totalItems, setTotalItems] = useState(0);
@@ -58,10 +57,6 @@ export default function ProductList() {
         //   verificationFilter === "All"
         //     ? undefined
         //     : verificationFilter === "Verified",
-        // available:
-        //   statusFilter === "All"
-        //     ? undefined
-        //     : statusFilter === "Available",
         // sort: sortBy,
       });
 
@@ -88,7 +83,6 @@ export default function ProductList() {
     currentPage,
     debouncedSearchTerm,
     sortBy,
-    statusFilter,
     verificationFilter,
   ]);
 
@@ -115,18 +109,6 @@ export default function ProductList() {
     (p) => !p.is_available || p.stock === 0,
   ).length;
 
-  const getProductImage = (productId: number) => {
-    const images = [
-      "product-01.jpg",
-      "product-02.jpg",
-      "product-03.jpg",
-      "product-04.jpg",
-      "product-05.jpg",
-    ];
-    const idx = (productId - 1) % images.length;
-    return `/images/product/${images[idx]}`;
-  };
-
   const handleOpenDetail = (product: IAsset) => {
     setSelectedProduct(product);
     setIsDetailOpen(true);
@@ -145,22 +127,6 @@ export default function ProductList() {
       }
     } catch {
       setError("Failed to update verification status.");
-    }
-  };
-
-  const handleToggleAvailability = async (product: IAsset) => {
-    try {
-      const updated = await updateAsset(product.id, {
-        is_available: !product.is_available,
-      });
-      setProducts((prev) =>
-        prev.map((p) => (p.id === product.id ? updated : p)),
-      );
-      if (selectedProduct?.id === product.id) {
-        setSelectedProduct(updated);
-      }
-    } catch {
-      setError("Failed to update availability.");
     }
   };
 
@@ -223,11 +189,6 @@ export default function ProductList() {
             setVerificationFilter(value);
             setCurrentPage(1);
           }}
-          statusFilter={statusFilter}
-          onStatusFilterChange={(value) => {
-            setStatusFilter(value);
-            setCurrentPage(1);
-          }}
           sortBy={sortBy}
           onSortByChange={setSortBy}
           onAddAsset={() => { }}
@@ -253,10 +214,8 @@ export default function ProductList() {
         ) : viewMode === "list" ? (
           <AssetTableView
             assets={products}
-            getProductImage={getProductImage}
             onOpenDetail={handleOpenDetail}
             onToggleVerify={handleToggleVerify}
-            onToggleAvailability={handleToggleAvailability}
             onDelete={handleDelete}
           />
         ) : (
@@ -267,30 +226,15 @@ export default function ProductList() {
                 className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-white/[0.05] dark:bg-white/[0.03]"
               >
                 <div className="relative h-44 bg-gray-100">
-                  <img
-                    src={getProductImage(product.id)}
-                    alt={product.title}
-                    className="h-full w-full object-cover"
-                  />
-                  <div className="absolute top-3 left-3">
-                    <Badge
-                      size="sm"
-                      color={
-                        product.is_available && product.stock > 0
-                          ? "success"
-                          : "error"
-                      }
-                    >
-                      {product.is_available && product.stock > 0
-                        ? "In stock"
-                        : "Out of stock"}
-                    </Badge>
-                  </div>
+                  <ProductImage filename={product.image?.[0]?.title} className="h-full w-full" />
                 </div>
                 <div className="p-5">
                   <h5 className="font-bold text-gray-800 dark:text-white/90 line-clamp-1">
                     {product.title}
                   </h5>
+                  <p className="mt-1 text-theme-sm text-gray-700 dark:text-gray-300">
+                    Phone: {product.phone || "N/A"}
+                  </p>
                   <p className="mt-1 text-theme-sm text-gray-500 line-clamp-2">
                     {product.description || "No description"}
                   </p>
@@ -385,10 +329,9 @@ export default function ProductList() {
             </div>
 
             <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-              <img
-                src={getProductImage(selectedProduct.id)}
-                alt={selectedProduct.title}
-                className="h-56 w-full rounded-xl object-cover border border-gray-100 dark:border-white/[0.05]"
+              <ProductImage
+                filename={selectedProduct.image?.[0]?.title}
+                className="h-56 w-full rounded-xl"
               />
               <div className="space-y-3 text-sm">
                 <p className="text-gray-600 dark:text-gray-300">
@@ -400,8 +343,8 @@ export default function ProductList() {
                     <span className="font-semibold">${selectedProduct.price}</span>
                   </div>
                   <div>
-                    <span className="text-gray-400 block">Stock</span>
-                    <span className="font-semibold">{selectedProduct.stock}</span>
+                    <span className="text-gray-400 block">Phone</span>
+                    <span className="font-semibold">{selectedProduct.phone || "N/A"}</span>
                   </div>
                   <div>
                     <span className="text-gray-400 block">Location</span>

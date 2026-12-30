@@ -1,3 +1,5 @@
+import type { IImages } from "./image";
+
 export type TradeInStatus = "pending" | "approved" | "rejected";
 
 export interface TradeInRequest {
@@ -10,7 +12,12 @@ export interface TradeInRequest {
   rejection_reason: string | null;
   created_at: string;
   updated_at: string;
-  product: { id: number; title: string; price: number | string } | null;
+  product: {
+    id: number;
+    title: string;
+    price: number | string;
+    image?: Pick<IImages, "title">[];
+  } | null;
   seller: { id: number; name: string } | null;
 }
 
