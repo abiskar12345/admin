@@ -1,4 +1,5 @@
 import { ADMIN_API_URL } from "./api";
+import type { TransactionList, TransactionStatus } from "../types/tradeInTransaction";
 import type {
   ReviewTradeInPayload,
   ReviewTradeInResponse,
@@ -32,7 +33,7 @@ async function throwResponseError(response: Response): Promise<never> {
     | null;
   const fallbackMessages: Record<number, string> = {
     401: "Your admin session has expired. Please sign in again.",
-    403: "You do not have permission to manage trade-in requests.",
+    403: "You do not have permission to access trade-ins.",
     409: "This request was already reviewed. The list has been refreshed.",
   };
 
@@ -42,6 +43,21 @@ async function throwResponseError(response: Response): Promise<never> {
       "The trade-in request could not be processed.",
     response.status,
   );
+}
+
+export async function fetchTradeInTransactions(
+  page: number,
+  status: TransactionStatus | "",
+  signal: AbortSignal,
+): Promise<TransactionList> {
+  const query = new URLSearchParams({ page: String(page) });
+  if (status) query.set("status", status);
+  const response = await fetch(`${ADMIN_API_URL}/tradein/transactions?${query}`, {
+    headers: getAdminAuthHeaders(),
+    signal,
+  });
+  if (!response.ok) await throwResponseError(response);
+  return response.json();
 }
 
 export async function fetchTradeInRequests(

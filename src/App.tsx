@@ -24,6 +24,7 @@ import AssetsList from "./pages/Assets/AssetsList";
 import ProductList from "./pages/Products/ProductList";
 import CreateAuction from "./pages/Auctions/CreateAuction";
 import TradeInRequests from "./pages/TradeInRequests/TradeInRequests";
+import TradeInTransactions from "./pages/TradeInTransactions/TradeInTransactions";
 
 export default function App() {
   return (
@@ -51,6 +52,7 @@ export default function App() {
               <Route path="/products" element={<ProductList />} />
               <Route path="/assets" element={<AssetsList />} />
               <Route path="/trade-in-requests" element={<TradeInRequests />} />
+              <Route path="/trade-in-transactions" element={<TradeInTransactions />} />
               <Route path="/assets/:productId/create-auction" element={<CreateAuction />} />
 
               {/* Ui Elements */}
