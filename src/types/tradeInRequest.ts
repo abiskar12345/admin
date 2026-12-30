@@ -1,9 +1,4 @@
-import { IAsset } from "./asset";
-import { User } from "./auth";
-
 export type TradeInStatus = "pending" | "approved" | "rejected";
-
-
 
 export interface TradeInRequest {
   id: number;
@@ -15,8 +10,8 @@ export interface TradeInRequest {
   rejection_reason: string | null;
   created_at: string;
   updated_at: string;
-  product: IAsset;
-  seller: User;
+  product: { id: number; title: string; price: number | string } | null;
+  seller: { id: number; name: string } | null;
 }
 
 export interface TradeInRequestsResponse {

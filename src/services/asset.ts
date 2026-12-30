@@ -1,3 +1,4 @@
+import { API_BASE_URL } from "./api";
 import type { IAsset } from "../types/asset";
 
 export interface FetchAssetsParams {
@@ -10,9 +11,6 @@ export interface FetchAssetsParams {
   available?: boolean;
   sort?: string;
 }
-const API_BASE_URL =
-  import.meta.env.VITE_API_BASE_URL ?? "http://localhost:5000/api";
-
 
 export async function fetchAssets(
   params: FetchAssetsParams = {}
@@ -42,7 +40,7 @@ export async function fetchAssets(
 }
 
 export async function fetchAssetById(id: number): Promise<IAsset> {
-    const res = await fetch(`${API_BASE_URL}/product/details/{id}`);
+    const res = await fetch(`${API_BASE_URL}/product/details/${id}`);
     if (!res.ok) throw new Error("Asset not found");
     return res.json();
 

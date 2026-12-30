@@ -1,3 +1,4 @@
+import { ADMIN_API_URL } from "./api";
 import type {
   ReviewTradeInPayload,
   ReviewTradeInResponse,
@@ -6,9 +7,7 @@ import type {
   TradeInStatus,
 } from "../types/tradeInRequest";
 
-const API_BASE_URL =
-  import.meta.env.VITE_API_BASE_URL ?? "http://localhost:5000/api";
-const REQUESTS_URL = `${API_BASE_URL.replace(/\/$/, "")}/admin/tradein/requests`;
+const REQUESTS_URL = `${ADMIN_API_URL}/tradein/requests`;
 
 export class TradeInApiError extends Error {
   constructor(

@@ -1,86 +1,41 @@
-import type { AuthResponse, LoginCredentials, User } from "../types/auth";
+import type { Admin } from "../types/auth";
+import type {
+  IAdminLoginPayload,
+  IAdminLoginResponse,
+  IAdminSession,
+} from "../types/user";
+import { ADMIN_API_URL } from "./api";
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL as string | undefined;
-
-const DEMO_EMAIL =
-  (import.meta.env.VITE_DEMO_EMAIL as string | undefined) ?? "admin@example.com";
-const DEMO_PASSWORD =
-  (import.meta.env.VITE_DEMO_PASSWORD as string | undefined) ?? "password123";
-
-const DEMO_USER: User = {
-  id: "1",
-  email: DEMO_EMAIL,
-  name: "Admin User",
-};
-
-function createDemoAuthResponse(email: string): AuthResponse {
-  return {
-    user: { ...DEMO_USER, email },
-    token: `demo-token-${crypto.randomUUID()}`,
-  };
+export function isAdmin(value: unknown): value is Admin {
+  const admin = value as Partial<Admin> | null;
+  return !!admin && Number.isInteger(admin.id) &&
+    typeof admin.name === "string" && typeof admin.email === "string" &&
+    (admin.role === "admin" || admin.role === "super_admin");
 }
 
-async function loginWithApi(
-  credentials: LoginCredentials,
-): Promise<AuthResponse> {
-  const response = await fetch(`${API_BASE_URL}/auth/login`, {
+export async function login(
+  credentials: IAdminLoginPayload,
+): Promise<IAdminSession> {
+  const response = await fetch(`${ADMIN_API_URL}/login`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
-      email: credentials.email,
+      email: credentials.email.trim(),
       password: credentials.password,
     }),
   });
 
+  const result: IAdminLoginResponse | { status?: "error"; message?: string } | null =
+    await response.json().catch(() => null);
   if (!response.ok) {
-    const message =
-      (await response.json().catch(() => null))?.message ??
-      "Invalid email or password";
-    throw new Error(message);
+    throw new Error(result?.message ?? "Admin sign in failed.");
   }
 
-  return response.json();
-}
-
-function loginWithDemo(credentials: LoginCredentials): AuthResponse {
-  const email = credentials.email.trim().toLowerCase();
-  const password = credentials.password;
-
-  if (email !== DEMO_EMAIL.toLowerCase() || password !== DEMO_PASSWORD) {
-    throw new Error("Invalid email or password");
+  const admin = result?.status === "success" ? result.admin : null;
+  const token = admin?.accessToken;
+  if (!isAdmin(admin) || typeof token !== "string" || !token.trim()) {
+    throw new Error("The server returned an invalid admin session.");
   }
 
-  return createDemoAuthResponse(email);
-}
-
-export async function login(
-  credentials: LoginCredentials,
-): Promise<AuthResponse> {
-  if (API_BASE_URL) {
-    return loginWithApi(credentials);
-  }
-
-  await new Promise((resolve) => setTimeout(resolve, 400));
-  return loginWithDemo(credentials);
-}
-
-export async function fetchCurrentUser(token: string): Promise<User> {
-  if (API_BASE_URL) {
-    const response = await fetch(`${API_BASE_URL}/auth/me`, {
-      headers: { Authorization: `Bearer ${token}` },
-    });
-
-    if (!response.ok) {
-      throw new Error("Session expired");
-    }
-
-    return response.json();
-  }
-
-  const stored = localStorage.getItem("auth_user") ?? sessionStorage.getItem("auth_user");
-  if (!stored) {
-    throw new Error("Session expired");
-  }
-
-  return JSON.parse(stored) as User;
+  return admin;
 }

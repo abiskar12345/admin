@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { data, useNavigate } from "react-router";
+import { useNavigate } from "react-router";
 import PageBreadcrumb from "../../components/common/PageBreadCrumb";
 import PageMeta from "../../components/common/PageMeta";
 import ComponentCard from "../../components/common/ComponentCard";
@@ -18,10 +18,7 @@ import {
   EyeIcon,
   GridIcon,
   ListIcon,
-  CheckCircleIcon,
   UserCircleIcon,
-  AngleLeftIcon,
-  AngleRightIcon,
 } from "../../icons";
 import { IAsset } from "../../types/asset";
 import { fetchAssets, createAsset, updateAsset, deleteAsset } from "../../services/asset";
@@ -82,7 +79,7 @@ export default function AssetsList() {
     try {
         const res = await fetchAssets({
             page:currentPage,
-            limit:6,
+            limit: itemsPerPage,
             search: searchTerm,
             category: categoryFilter,
             condition: conditionFilter,
@@ -96,7 +93,6 @@ export default function AssetsList() {
                     : statusFilter === "Available",
             sort: sortBy,
         });
-        console.log(data)
 
         setAssets(res.data.data);
         // setTotal(res.data.total);
@@ -133,12 +129,10 @@ export default function AssetsList() {
   const handleDelete = async (id: number) => {
     if (window.confirm("Are you sure you want to delete this asset?")) {
       try {
-        const success = await deleteAsset(id);
-        if (success) {
-          setAssets(assets.filter((a) => a.id !== id));
-          if (selectedAsset?.id === id) {
-            setIsDetailOpen(false);
-          }
+        await deleteAsset(id);
+        setAssets(assets.filter((a) => a.id !== id));
+        if (selectedAsset?.id === id) {
+          setIsDetailOpen(false);
         }
       } catch (error) {
         console.error("Error deleting asset", error);
@@ -435,7 +429,7 @@ export default function AssetsList() {
           <div className="flex h-64 items-center justify-center">
             <div className="h-10 w-10 animate-spin rounded-full border-4 border-brand-500 border-t-transparent"></div>
           </div>
-        ) : totalItems === 0 ? (
+        ) : totalCount === 0 ? (
           <div className="flex flex-col items-center justify-center h-64 border border-dashed border-gray-200 dark:border-white/[0.05] rounded-2xl">
             <svg className="w-12 h-12 text-gray-400 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M20 7H4M20 7V17C20 18.1046 19.1046 19 18 19H6C4.89543 19 4 18.1046 4 17V7M20 7C20 5.89543 19.1046 5 18 5H6C4.89543 5 4 5.89543 4 7"/>
@@ -459,7 +453,7 @@ export default function AssetsList() {
                   </TableRow>
                 </TableHeader>
                 <TableBody className="divide-y divide-gray-100 dark:divide-white/[0.05]">
-                  {paginatedAssets.map((asset) => (
+                  {assets.map((asset) => (
                     <TableRow key={asset.id} className="hover:bg-gray-50/40 dark:hover:bg-white/[0.01]">
                       <TableCell className="px-5 py-4 text-theme-sm text-gray-500 dark:text-gray-400">#{asset.id}</TableCell>
                       <TableCell className="px-5 py-4">
@@ -554,7 +548,7 @@ export default function AssetsList() {
         ) : (
           /* Grid View */
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {paginatedAssets.map((asset) => (
+            {assets.map((asset) => (
               <div
                 key={asset.id}
                 className="group relative overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-white/[0.05] dark:bg-white/[0.03] transition duration-300 hover:shadow-md hover:border-gray-300 dark:hover:border-white/[0.1]"

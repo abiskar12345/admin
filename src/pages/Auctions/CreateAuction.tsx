@@ -222,7 +222,7 @@ export default function CreateAuction() {
                   label="Start Time *"
                   placeholder="Select start date"
                   defaultDate={startTime}
-                  onChange={(dates, dateStr) => setStartTime(dateStr)}
+                  onChange={(_dates, dateStr) => setStartTime(dateStr)}
                 />
 
                 <DatePicker
@@ -230,7 +230,7 @@ export default function CreateAuction() {
                   label="End Time *"
                   placeholder="Select end date"
                   defaultDate={endTime}
-                  onChange={(dates, dateStr) => setEndTime(dateStr)}
+                  onChange={(_dates, dateStr) => setEndTime(dateStr)}
                 />
               </div>
 

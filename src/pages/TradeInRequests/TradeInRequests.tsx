@@ -1,3 +1,4 @@
+import { useAuth } from "../../context/AuthContext";
 import { useCallback, useEffect, useState } from "react";
 import PageBreadcrumb from "../../components/common/PageBreadCrumb";
 import PageMeta from "../../components/common/PageMeta";
@@ -38,12 +39,13 @@ function formatDate(value: string) {
 
 export default function TradeInRequests() {
   const [activeStatus, setActiveStatus] = useState<TradeInStatus>("pending");
-  const [requests, setRequests] = useState<TradeInRequest[]>([]);
-  const [counts, setCounts] = useState<Record<TradeInStatus, number>>({
-    pending: 0,
-    approved: 0,
-    rejected: 0,
+  const { logout } = useAuth();
+  const [byStatus, setByStatus] = useState<Record<TradeInStatus, TradeInRequest[]>>({
+    pending: [],
+    approved: [],
+    rejected: [],
   });
+  const requests = byStatus[activeStatus];
   const [loading, setLoading] = useState(true);
   const [reviewingId, setReviewingId] = useState<number | null>(null);
   const [error, setError] = useState("");
@@ -55,30 +57,26 @@ export default function TradeInRequests() {
     setLoading(true);
     setError("");
     try {
-      const results = await Promise.all(
-        statuses.map(async (status) => [status, await fetchTradeInRequests(status)] as const),
+      const [pending, approved, rejected] = await Promise.all(
+        statuses.map(fetchTradeInRequests),
       );
-      const byStatus = Object.fromEntries(results) as Record<
-        TradeInStatus,
-        TradeInRequest[]
-      >;
-      setCounts({
-        pending: byStatus.pending.length,
-        approved: byStatus.approved.length,
-        rejected: byStatus.rejected.length,
-      });
-      setRequests(byStatus[activeStatus]);
+      setByStatus({ pending, approved, rejected });
     } catch (requestError) {
+      if (requestError instanceof TradeInApiError &&
+          (requestError.status === 401 || requestError.status === 403)) {
+        logout();
+        return;
+      }
       setError(
         requestError instanceof Error
           ? requestError.message
           : "Could not load trade-in requests.",
       );
-      setRequests([]);
+      setByStatus({ pending: [], approved: [], rejected: [] });
     } finally {
       setLoading(false);
     }
-  }, [activeStatus]);
+  }, [logout]);
 
   useEffect(() => {
     void loadRequests();
@@ -102,6 +100,11 @@ export default function TradeInRequests() {
       setRejectionReason("");
       await loadRequests();
     } catch (requestError) {
+      if (requestError instanceof TradeInApiError &&
+          (requestError.status === 401 || requestError.status === 403)) {
+        logout();
+        return;
+      }
       setError(
         requestError instanceof TradeInApiError
           ? requestError.message
@@ -139,7 +142,7 @@ export default function TradeInRequests() {
               {status} requests
             </span>
             <span className="mt-2 block text-2xl font-semibold text-gray-800 dark:text-white/90">
-              {counts[status]}
+              {byStatus[status].length}
             </span>
           </button>
         ))}
@@ -161,7 +164,7 @@ export default function TradeInRequests() {
                     : "border border-gray-200 text-gray-600 hover:bg-gray-50 dark:border-white/[0.08] dark:text-gray-300 dark:hover:bg-white/5"
                 }`}
               >
-                {status} <span className="ml-1 opacity-75">{counts[status]}</span>
+                {status} <span className="ml-1 opacity-75">{byStatus[status].length}</span>
               </button>
             ))}
           </div>
@@ -216,7 +219,7 @@ export default function TradeInRequests() {
                       </div>
                       <div className="mt-1 text-xs text-gray-500 dark:text-gray-400">
                         ID #{request.product_id}
-                        {request.product?.condition ? ` · ${request.product.condition}` : ""}
+                        {request.product?.price != null && ` · Price ${Number(request.product.price).toLocaleString()}`}
                       </div>
                     </TableCell>
                     <TableCell className="px-4 py-4">
@@ -224,7 +227,7 @@ export default function TradeInRequests() {
                         {request.seller?.name ?? `User #${request.user_id}`}
                       </div>
                       <div className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-                        {request.seller?.email ?? request.seller?.phone_no ?? ""}
+                        ID #{request.user_id}
                       </div>
                     </TableCell>
                     <TableCell className="px-4 py-4 text-sm text-gray-600 dark:text-gray-300">
