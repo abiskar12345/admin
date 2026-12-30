@@ -1,3 +1,4 @@
+import ProductImage from "../../../components/common/ProductImage";
 import Badge from "../../../components/ui/badge/Badge";
 import {
   Table,
@@ -11,19 +12,15 @@ import { IAsset } from "../../../types/asset";
 
 interface AssetTableViewProps {
   assets: IAsset[];
-  getProductImage: (id: number) => string;
   onOpenDetail: (asset: IAsset) => void;
   onToggleVerify: (asset: IAsset) => void;
-  onToggleAvailability: (asset: IAsset) => void;
   onDelete: (id: number) => void;
 }
 
 export default function AssetTableView({
   assets,
-  getProductImage,
   onOpenDetail,
   onToggleVerify,
-  onToggleAvailability,
   onDelete,
 }: AssetTableViewProps) {
   return (
@@ -36,7 +33,7 @@ export default function AssetTableView({
               <TableCell isHeader className="px-5 py-3 font-semibold text-gray-500 text-start text-theme-xs dark:text-gray-400">Product</TableCell>
               <TableCell isHeader className="px-5 py-3 font-semibold text-gray-500 text-start text-theme-xs dark:text-gray-400">Category & Location</TableCell>
               <TableCell isHeader className="px-5 py-3 font-semibold text-gray-500 text-start text-theme-xs dark:text-gray-400">Pricing</TableCell>
-              <TableCell isHeader className="px-5 py-3 font-semibold text-gray-500 text-start text-theme-xs dark:text-gray-400">Status</TableCell>
+              <TableCell isHeader className="px-5 py-3 font-semibold text-gray-500 text-start text-theme-xs dark:text-gray-400">Phone</TableCell>
               <TableCell isHeader className="px-5 py-3 font-semibold text-gray-500 text-start text-theme-xs dark:text-gray-400">Verified</TableCell>
               <TableCell isHeader className="px-5 py-3 font-semibold text-gray-500 text-end text-theme-xs dark:text-gray-400 w-24">Actions</TableCell>
             </TableRow>
@@ -47,11 +44,7 @@ export default function AssetTableView({
                 <TableCell className="px-5 py-4 text-theme-sm text-gray-500 dark:text-gray-400">#{asset.id}</TableCell>
                 <TableCell className="px-5 py-4">
                   <div className="flex items-center gap-3">
-                    <img
-                      src={getProductImage(asset.id)}
-                      alt={asset.title}
-                      className="w-12 h-12 object-cover rounded-lg border border-gray-100 dark:border-white/[0.08]"
-                    />
+                    <ProductImage filename={asset.image?.[0]?.title} />
                     <div className="max-w-xs">
                       <span
                         onClick={() => onOpenDetail(asset)}
@@ -83,18 +76,8 @@ export default function AssetTableView({
                     {asset.negotiable ? "Negotiable" : "Fixed Price"}
                   </span>
                 </TableCell>
-                <TableCell className="px-5 py-4">
-                  <button
-                    onClick={() => onToggleAvailability(asset)}
-                    className="cursor-pointer focus:outline-none transition opacity-90 hover:opacity-100"
-                  >
-                    <Badge
-                      size="sm"
-                      color={asset.is_available && asset.stock > 0 ? "success" : "error"}
-                    >
-                      {asset.is_available && asset.stock > 0 ? `Available (${asset.stock})` : "Out of Stock"}
-                    </Badge>
-                  </button>
+                <TableCell className="whitespace-nowrap px-5 py-4 text-theme-sm text-gray-700 dark:text-gray-300">
+                  {asset.phone || "N/A"}
                 </TableCell>
                 <TableCell className="px-5 py-4">
                   <button

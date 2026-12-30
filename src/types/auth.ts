@@ -1,3 +1,5 @@
+import type { IAdminLoginPayload, IAdminSession } from "./user";
+
 export interface User {
   id: number;
   name: string;
@@ -11,13 +13,13 @@ export interface User {
   is_deleted: boolean;
 }
 
-export interface LoginCredentials {
-  email: string;
-  password: string;
+export interface LoginCredentials extends IAdminLoginPayload {
   rememberMe?: boolean;
 }
 
-export interface AuthResponse {
-  user: User;
+export type Admin = Omit<IAdminSession, "accessToken">;
+
+export interface StoredAuth {
+  user: Admin;
   token: string;
 }

@@ -7,39 +7,36 @@ import {
   useState,
 } from "react";
 import * as authService from "../services/auth";
-import type { LoginCredentials, User } from "../types/auth";
+import type { Admin, LoginCredentials, StoredAuth } from "../types/auth";
 
 const TOKEN_KEY = "auth_token";
 const USER_KEY = "auth_user";
 
 type AuthContextType = {
-  user: User | null;
+  user: Admin | null;
   isAuthenticated: boolean;
-  isLoading: boolean;
   login: (credentials: LoginCredentials) => Promise<void>;
   logout: () => void;
 };
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-function getStoredAuth(): { token: string; user: User } | null {
-  const token =
-    localStorage.getItem(TOKEN_KEY) ?? sessionStorage.getItem(TOKEN_KEY);
-  const userJson =
-    localStorage.getItem(USER_KEY) ?? sessionStorage.getItem(USER_KEY);
-
-  if (!token || !userJson) {
-    return null;
-  }
+function getStoredAuth(): StoredAuth | null {
+  const storage = localStorage.getItem(TOKEN_KEY) ? localStorage : sessionStorage;
+  const token = storage.getItem(TOKEN_KEY);
+  const userJson = storage.getItem(USER_KEY);
+  if (!token || !userJson) return null;
 
   try {
-    return { token, user: JSON.parse(userJson) as User };
+    const user = JSON.parse(userJson);
+    if (!authService.isAdmin(user)) return null;
+    return { token, user };
   } catch {
     return null;
   }
 }
 
-function persistAuth(user: User, token: string, rememberMe: boolean) {
+function persistAuth(user: Admin, token: string, rememberMe: boolean) {
   const storage = rememberMe ? localStorage : sessionStorage;
   const other = rememberMe ? sessionStorage : localStorage;
 
@@ -59,40 +56,43 @@ function clearAuth() {
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
-  const [user, setUser] = useState<User | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-
-  useEffect(() => {
-    const stored = getStoredAuth();
-    if (!stored) {
-      setIsLoading(false);
-      return;
-    }
-
-    authService
-      .fetchCurrentUser(stored.token)
-      .then((currentUser) => setUser(currentUser))
-      .catch(() => clearAuth())
-      .finally(() => setIsLoading(false));
-  }, []);
-
-  const login = useCallback(async (credentials: LoginCredentials) => {
-    const { user: loggedInUser, token } = await authService.login(credentials);
-    persistAuth(loggedInUser, token, credentials.rememberMe ?? false);
-    setUser(loggedInUser);
-  }, []);
+  const [session, setSession] = useState(getStoredAuth);
 
   const logout = useCallback(() => {
     clearAuth();
-    setUser(null);
+    setSession(null);
+  }, []);
+
+  useEffect(() => {
+    if (!session) return;
+    // Only schedule local expiry. The API verifies the token on each request.
+    try {
+      const payload = session.token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+      const { exp } = JSON.parse(atob(payload));
+      const remaining = exp * 1000 - Date.now();
+      if (!Number.isFinite(remaining) || remaining <= 0) {
+        logout();
+        return;
+      }
+      const timer = window.setTimeout(logout, remaining);
+      return () => window.clearTimeout(timer);
+    } catch {
+      logout();
+    }
+  }, [session, logout]);
+
+  const login = useCallback(async (credentials: LoginCredentials) => {
+    const { id, name, email, role, accessToken } = await authService.login(credentials);
+    const user = { id, name, email, role };
+    persistAuth(user, accessToken, credentials.rememberMe ?? false);
+    setSession({ user, token: accessToken });
   }, []);
 
   return (
     <AuthContext.Provider
       value={{
-        user,
-        isAuthenticated: !!user,
-        isLoading,
+        user: session?.user ?? null,
+        isAuthenticated: !!session,
         login,
         logout,
       }}

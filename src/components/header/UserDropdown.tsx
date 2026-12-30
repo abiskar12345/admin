@@ -1,7 +1,8 @@
+import UserAvatar from "../UserProfile/UserAvatar";
 import { useState } from "react";
 import { DropdownItem } from "../ui/dropdown/DropdownItem";
 import { Dropdown } from "../ui/dropdown/Dropdown";
-import { Link, useNavigate } from "react-router";
+import { useNavigate } from "react-router";
 import { useAuth } from "../../context/AuthContext";
 
 export default function UserDropdown() {
@@ -22,12 +23,10 @@ export default function UserDropdown() {
         onClick={toggleDropdown}
         className="flex items-center text-gray-700 dropdown-toggle dark:text-gray-400"
       >
-        <span className="mr-3 overflow-hidden rounded-full h-11 w-11">
-          <img src="/images/user/owner.jpg" alt="User" />
-        </span>
+        <UserAvatar className="mr-3 size-11 text-sm" />
 
         <span className="block mr-1 font-medium text-theme-sm">
-          {user?.name.split(" ")[0] ?? "User"}
+          {user?.name.trim().split(/\s+/)[0] || "N/A"}
         </span>
         <svg
           className={`stroke-gray-500 dark:stroke-gray-400 transition-transform duration-200 ${
@@ -56,10 +55,10 @@ export default function UserDropdown() {
       >
         <div>
           <span className="block font-medium text-gray-700 text-theme-sm dark:text-gray-400">
-            {user?.name ?? "User"}
+            {user?.name.trim() || "N/A"}
           </span>
           <span className="mt-0.5 block text-theme-xs text-gray-500 dark:text-gray-400">
-            {user?.email ?? ""}
+            {user?.email.trim() || "N/A"}
           </span>
         </div>
 
@@ -86,7 +85,7 @@ export default function UserDropdown() {
                   fill=""
                 />
               </svg>
-              Edit profile
+              View profile
             </DropdownItem>
           </li>
           <li>

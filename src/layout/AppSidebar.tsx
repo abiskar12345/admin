@@ -4,7 +4,6 @@ import { Link, useLocation } from "react-router";
 // Assume these icons are imported from an icon library
 import {
   BoxCubeIcon,
-  CalenderIcon,
   ChevronDownIcon,
   GridIcon,
   HorizontaLDots,
@@ -34,7 +33,11 @@ const navItems: NavItem[] = [
   {
     icon: <BoxCubeIcon />,
     name: "Product",
-    subItems: [{ name: "Product List", path: "/products", pro: false }],
+    subItems: [
+      { name: "Product List", path: "/products", pro: false },
+      { name: "Trade-in Requests", path: "/trade-in-requests", pro: false },
+      { name: "Trade-in Transactions", path: "/trade-in-transactions" },
+    ],
   },
   {
     icon: <UserCircleIcon />,
@@ -68,18 +71,6 @@ const othersItems: NavItem[] = [
     subItems: [
       { name: "Line Chart", path: "/line-chart", pro: false },
       { name: "Bar Chart", path: "/bar-chart", pro: false },
-    ],
-  },
-  {
-    icon: <BoxCubeIcon />,
-    name: "UI Elements",
-    subItems: [
-      { name: "Alerts", path: "/alerts", pro: false },
-      { name: "Avatar", path: "/avatars", pro: false },
-      { name: "Badge", path: "/badge", pro: false },
-      { name: "Buttons", path: "/buttons", pro: false },
-      { name: "Images", path: "/images", pro: false },
-      { name: "Videos", path: "/videos", pro: false },
     ],
   },
   {
